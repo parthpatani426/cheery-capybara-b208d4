@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuitor AI - Premium Notebook</title>
+  <style>
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+}
+
+.header {
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(20px);
+  padding: 1.5rem 2rem;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(102,126,234,0.2);
+}
+
+.header h1 {
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 700;
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+.header p {
+  color: #718096;
+}
+
+.landing-screen {
+  min-height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 3rem 2rem;
+  gap: 2rem;
+  text-align: center;
+}
+
+.landing-image {
+  width: clamp(250px, 30vw, 350px);
+  height: clamp(250px, 30vw, 350px);
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+  object-fit: cover;
+}
+
+.landing-screen h2 {
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  color: white;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.landing-screen p {
+  font-size: 1.2rem;
+  color: rgba(255,255,255,0.9);
+  max-width: 500px;
+}
+
+.start-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 1.2rem 3rem;
+  font-size: clamp(1.1rem, 3vw, 1.4rem);
+  font-weight: 600;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 10px 40px rgba(102,126,234,0.4), 0 0 0 1px rgba(255,255,255,0.2);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.start-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: left 0.5s;
+}
+
+.start-btn:hover::before {
+  left: 100%;
+}
+
+.start-btn:hover {
+  transform: translateY(-8px) scale(1.05);
+  box-shadow: 0 20px 60px rgba(102,126,234,0.6), 0 0 0 1px rgba(255,255,255,0.4);
+}
+
+.start-btn:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(5px);
+  z-index: 999;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.notebook-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  display: none;
+  flex-direction: column;
+}
+
+.notebook-container.active {
+  display: flex;
+}
+
+.notebook-header {
+  height: 70px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1.5rem;
+  box-shadow: 0 8px 32px rgba(102,126,234,0.2);
+}
+
+.notebook-header h2 {
+  font-size: 1.6rem;
+}
+
+.close-btn {
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+  background: rgba(255,255,255,0.4);
+  transform: scale(1.15) rotate(90deg);
+}
+
+.split-workspace {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.workspace-panel {
+  flex: 0 0 50%;
+  min-width: 0;
+  border-right: 2px solid rgba(102,126,234,0.3);
+}
+
+.workspace-panel.notes-minimized {
+  border-right: 1px solid rgba(102,126,234,0.2);
+}
+
+.notes-panel textarea, #notes, #notes:focus {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+}
+
+.notes-panel {
+  background: white;
+}
+
+.notes-minimized {
+  flex: 0 0 25% !important;
+  max-width: 300px;
+}
+
+#notes-minimize-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 20;
+  background: rgba(255,255,255,0.9);
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+.drawing-tools.active {
+  background: #667eea;
+  color: white;
+}
+
+.doc-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+  background: rgba(255,255,255,0.95);
+  border-radius: 20px;
+  padding: 0.5rem;
+  gap: 0.5rem;
+  display: flex;
+}
+
+.exam-timer {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  background: rgba(16,185,129,0.95);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-weight: bold;
+}
+
+.split-workspace.exam-mode {
+  flex-direction: column;
+}
+
+.workspace-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.notes-panel {
+  background: rgba(255,255,255,0.9);
+  position: relative;
+}
+
+.notes-toolbar {
+  background: rgba(255,255,255,0.95);
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+  display: flex;
+  gap: 0.25rem;
+}
+
+.tool-btn {
+  background: none;
+  border: 1px solid rgba(102,126,234,0.3);
+  border-radius: 6px;
+  padding: 0.5rem;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  color: #667eea;
+}
+
+.tool-btn:hover, .tool-btn.active {
+  background: #667eea;
+  color: white;
+  transform: scale(1.1);
+}
+
+.notes-content {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+#drawing-canvas {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 5;
+  pointer-events: none;
+  display: block !important;
+  cursor: crosshair;
+  background: transparent;
+}
+
+#drawing-canvas.draw-active {
+  pointer-events: all;
+}
+
+#notes {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  display: block !important;
+  box-sizing: border-box;
+}
+
+.notes-panel textarea {
+  flex: 1;
+  padding: 1.5rem;
+  border: none;
+  outline: none;
+  font-size: clamp(14px, 2.2vw, 16px);
+  line-height: 1.7;
+  resize: none;
+  width: 100%;
+  height: 100%;
+}
+
+.buttons {
+  position: absolute;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  gap: 1rem;
+  z-index: 10;
+}
+
+.download, .clear {
+  padding: 0.8rem 2rem;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.download {
+  background: #10b981;
+  color: white;
+}
+
+.clear {
+  background: #ef4444;
+  color: white;
+}
+
+.download:hover, .clear:hover {
+  transform: translateY(-3px);
+}
+
+.docs-panel {
+  background: rgba(255,255,255,0.9);
+}
+
+.docs-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+.docs-header h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.docs-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.doc-modal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(10px);
+}
+
+.modal-container {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+  width: 95%;
+  max-width: 900px;
+  height: 95%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.modal-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.modal-close {
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+.modal-close:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+.modal-content {
+  flex: 1;
+  overflow: auto;
+  padding: 1.5rem;
+  position: relative;
+}
+
+#modalContent canvas {
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0 auto;
+  display: block;
+}
+
+.upload-zone {
+  flex-shrink: 0;
+  border: 3px dashed #667eea;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: rgba(102,126,234,0.05);
+  padding: 2rem;
+  margin: 1rem;
+}
+
+.upload-zone:hover, .upload-zone.dragover {
+  background: rgba(102,126,234,0.2);
+  border-color: #10b981;
+  transform: scale(1.02);
+  box-shadow: 0 20px 40px rgba(16,185,129,0.3);
+}
+
+.upload-icon {
+  font-size: 3rem;
+  opacity: 0.8;
+}
+
+.file-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(102,126,234,0.2);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  justify-content: space-between;
+}
+
+.delete-btn {
+  background: #ef4444;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.delete-btn:hover {
+  background: #dc2626;
+  transform: scale(1.1);
+}
+
+.docs-footer {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  color: #6b7280;
+  text-align: center;
+  border-top: 1px solid rgba(0,0,0,0.1);
+}
+
+.file-item {
+  animation: slideIn 0.5s ease-out;
+}
+
+.file-item:hover {
+  transform: translateX(8px) scale(1.02);
+  box-shadow: 0 12px 40px rgba(102,126,234,0.4);
+}
+
+.file-item.active {
+  background: #667eea;
+  color: white;
+}
+
+.document-main-area {
+  flex: 1;
+  position: relative;
+  background: #fafcff;
+  overflow: auto;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 20px rgba(102,126,234,0.1);
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 18px;
+  line-height: 1.8;
+  padding: 1.5rem;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #667eea #e2e8f0;
+}
+
+.document-main-area::-webkit-scrollbar {
+  width: 8px;
+}
+
+.document-main-area::-webkit-scrollbar-track {
+  background: #e2e8f0;
+  border-radius: 10px;
+}
+
+.document-main-area::-webkit-scrollbar-thumb {
+  background: #667eea;
+  border-radius: 10px;
+}
+
+.document-main-area::-webkit-scrollbar-thumb:hover {
+  background: #5a67d8;
+}
+
+.no-doc-placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+  color: #718096;
+}
+
+.placeholder-icon {
+  font-size: 5rem;
+  opacity: 0.5;
+  margin-bottom: 1rem;
+}
+
+#docIframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  transition: opacity 0.3s ease;
+}
+
+.doc-toolbar {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255,255,255,0.98);
+  backdrop-filter: blur(25px);
+  padding: 1rem 1.5rem;
+  border-radius: 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  z-index: 20;
+  border-bottom: 1px solid rgba(102,126,234,0.2);
+  margin: 0 -1.5rem 1.5rem -1.5rem;
+}
+
+.doc-toolbar button {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+}
+
+.doc-toolbar button:hover {
+  transform: scale(1.15) translateY(-2px);
+  box-shadow: 0 8px 25px rgba(102,126,234,0.6);
+}
+
+#pageInfo {
+  font-weight: 600;
+  color: #374151;
+  font-size: 0.9rem;
+  min-width: 80px;
+  text-align: center;
+}
+
+#pdfCanvas {
+  display: block !important;
+  margin: 1.5rem auto;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+  border-radius: 16px;
+  max-width: 95%;
+  max-height: calc(100% - 3rem);
+  height: auto;
+  width: auto;
+  object-fit: contain;
+  page-break-inside: avoid;
+}
+
+#docContent {
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  max-width: 100%;
+  color: #1a202c;
+}
+
+#documentViewer {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+#docToolbar {
+  flex-shrink: 0;
+}
+
+.document-main-area > div:not(.no-doc-placeholder):not(.loading-spinner), 
+.document-main-area canvas {
+  flex: 1;
+  height: calc(100% - 60px);
+  overflow: auto;
+}
+
+#docContent h1 { 
+  font-size: 2.2em; 
+  color: #2d3748; 
+  margin: 2.5rem 0 1.5rem 0; 
+  border-bottom: 3px solid #667eea; 
+  padding-bottom: 0.5rem;
+}
+
+#docContent h2 { 
+  font-size: 1.8em; 
+  color: #4a5568; 
+  margin: 2rem 0 1rem 0; 
+}
+
+#docContent h3 { 
+  font-size: 1.4em; 
+  color: #2d3748; 
+  margin: 1.5rem 0 1rem 0; 
+}
+
+#docContent p {
+  margin-bottom: 1.8rem;
+  text-align: justify;
+  hyphens: auto;
+}
+
+#docContent ul, #docContent ol {
+  margin: 1.5rem 0;
+  padding-left: 2rem;
+}
+
+#docContent li {
+  margin-bottom: 0.8rem;
+}
+
+.loading-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 4px solid rgba(102,126,234,0.3);
+  border-top: 4px solid #667eea;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+}
+
+  .pdfjs-status {
+    font-size: 0.95rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    background: rgba(102,126,234,0.08);
+    color: #1e3a8a;
+    margin: 0.75rem auto;
+    max-width: 260px;
+    text-align: center;
+    transition: opacity 0.2s ease;
+  }
+
+@media (max-width: 768px) {
+  .split-workspace {
+    flex-direction: column;
+  }
+  
+  .workspace-panel {
+    height: 50vh;
+  }
+
+  .notes-panel textarea {
+    font-size: clamp(14px, 4vw, 16px);
+  }
+
+  .upload-zone {
+    margin: 0.5rem;
+    padding: 1.5rem;
+  }
+}
+</style>
+  <!-- Document Viewer Libraries -->
+  <script>
+    window.pdfjsLib = null;
+    window.pdfjsLoadPromise = null;
+    window.pdfjsReady = false;
+
+    function setPDFJSStatus(message) {
+      const statusEl = document.getElementById('pdfjsStatus');
+      if (!statusEl) return;
+      statusEl.textContent = message;
+      statusEl.style.display = message ? 'block' : 'none';
+    }
+
+    function _sleep(ms) {
+      return new Promise(r => setTimeout(r, ms));
+    }
+
+    function _waitForPdfJSLib(timeout = 5000) {
+      return new Promise((resolve, reject) => {
+        const startTime = Date.now();
+        const checkInterval = setInterval(() => {
+          if (typeof pdfjsLib !== 'undefined' && pdfjsLib && pdfjsLib.getDocument) {
+            clearInterval(checkInterval);
+            resolve(pdfjsLib);
+            return;
+          }
+          if (Date.now() - startTime > timeout) {
+            clearInterval(checkInterval);
+            reject(new Error('PDF.js library timeout'));
+          }
+        }, 50);
+      });
+    }
+
+    function _loadScript(url) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = url;
+        script.crossOrigin = 'anonymous';
+        script.async = false;
+        script.onload = () => resolve(script);
+        script.onerror = () => reject(new Error(`Failed to load: ${url}`));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function _configurePdfJSWorker(workerUrl) {
+      try {
+        if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+          await _sleep(100);
+          return true;
+        }
+      } catch (e) {
+        console.error('Worker config error:', e);
+      }
+      return false;
+    }
+
+    window.loadPDFJSLib = async function (attempt = 1, maxAttempts = 3) {
+      if (window.pdfjsReady && window.pdfjsLib) {
+        return window.pdfjsLib;
+      }
+      if (window.pdfjsLoadPromise) return window.pdfjsLoadPromise;
+
+      window.pdfjsLoadPromise = (async () => {
+        try {
+          setPDFJSStatus('Loading PDF.js (attempt ' + attempt + ')...');
+
+          // Primary CDN
+          try {
+            await _loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.7.432/pdf.min.js');
+            const lib = await _waitForPdfJSLib(3000);
+            window.pdfjsLib = lib;
+            await _configurePdfJSWorker('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.7.432/pdf.worker.min.js');
+            window.pdfjsReady = true;
+            setPDFJSStatus('');
+            console.log('PDF.js loaded from cdnjs');
+            return window.pdfjsLib;
+          } catch (e1) {
+            console.warn('cdnjs failed:', e1.message);
+          }
+
+          // Fallback CDN
+          try {
+            await _loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.432/build/pdf.min.js');
+            const lib = await _waitForPdfJSLib(3000);
+            window.pdfjsLib = lib;
+            await _configurePdfJSWorker('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.432/build/pdf.worker.min.js');
+            window.pdfjsReady = true;
+            setPDFJSStatus('');
+            console.log('PDF.js loaded from jsdelivr');
+            return window.pdfjsLib;
+          } catch (e2) {
+            console.warn('jsdelivr failed:', e2.message);
+          }
+
+          // Local Python Backend (Fallback)
+          try {
+            setPDFJSStatus('Connecting to local PDF server...');
+            const healthResp = await fetch('http://localhost:5000/api/health', { timeout: 2000 });
+            if (healthResp.ok) {
+              await _loadScript('http://localhost:5000/pdfjs/pdf.min.js');
+              const lib = await _waitForPdfJSLib(3000);
+              window.pdfjsLib = lib;
+              await _configurePdfJSWorker('http://localhost:5000/pdfjs/pdf.worker.min.js');
+              window.pdfjsReady = true;
+              setPDFJSStatus('');
+              console.log('PDF.js loaded from local server');
+              return window.pdfjsLib;
+            }
+          } catch (e3) {
+            console.warn('Local server not available:', e3.message);
+          }
+
+          // Retry if under max attempts
+          if (attempt < maxAttempts) {
+            window.pdfjsLoadPromise = null;
+            await _sleep(500 * attempt);
+            return window.loadPDFJSLib(attempt + 1, maxAttempts);
+          }
+
+          throw new Error('PDF.js unavailable from all sources');
+        } catch (error) {
+          window.pdfjsReady = false;
+          window.pdfjsLoadPromise = null;
+          const msg = 'Failed to load PDF.js. Start the PDF server: python pdf_server.py';
+          setPDFJSStatus(msg);
+          console.error(msg, error);
+          throw error;
+        }
+      })();
+
+      return window.pdfjsLoadPromise;
+    };
+
+    window.ensurePDFJS = async function () {
+      try {
+        if (!window.pdfjsReady) {
+          await window.loadPDFJSLib();
+        }
+        if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') {
+          throw new Error('PDF.js not properly initialized');
+        }
+        return window.pdfjsLib;
+      } catch (error) {
+        console.error('ensurePDFJS failed:', error);
+        throw new Error('PDF.js library not loaded. Please check your internet connection.');
+      }
+    };
+
+    // Strategic warmup without blocking
+    setTimeout(() => {
+      window.loadPDFJSLib().catch(e => console.warn('Warmup failed:', e.message));
+    }, 100);
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+</head>
+<body>
+  <!-- Landing -->
+  <div class="landing-screen">
+    <img src="tuitor.png" alt="Tuitor AI" class="landing-image">
+    <h2>Welcome to Tuitor AI</h2>
+    <p>Premium learning companion with notes, document viewer, drag-drop, formatting, drawing, local storage.</p>
+    <button class="start-btn" onclick="startNotebook()">📝 Open Notebook</button>
+  </div>
+
+  <!-- Overlay -->
+  <div class="overlay" id="overlay" onclick="closeNotebook()"></div>
+
+  <!-- Notebook -->
+  <div class="notebook-container" id="notebookContainer">
+    <div class="notebook-header">
+      <h2>📚 Tuitor Notebook</h2>
+      <button id="notes-minimize-btn" onclick="toggleNotesMinimize()" aria-label="Minimize notes">_</button>
+      <button class="close-btn" onclick="closeNotebook()" aria-label="Close">✕</button>
+    </div>
+
+    <div class="split-workspace">
+      <!-- Notes (Left) -->
+      <div class="workspace-panel notes-panel" id="notes-panel">
+        <div class="notes-toolbar">
+          <button class="tool-btn" id="draw-toggle" onclick="toggleDrawMode()" title="Switch to Drawing mode" aria-label="Toggle drawing">✏️</button>
+          <span id="draw-mode-label" style="font-size:0.75rem;color:#667eea;align-self:center;font-weight:600;min-width:32px;">TEXT</span>
+          <button class="tool-btn" id="draw-black" onclick="setDrawColor('black')" title="Black" aria-label="Black pen">⬛</button>
+          <button class="tool-btn" id="draw-blue" onclick="setDrawColor('#667eea')" title="Blue" aria-label="Blue pen">🔵</button>
+          <button class="tool-btn" id="draw-red" onclick="setDrawColor('red')" title="Red" aria-label="Red pen">🔴</button>
+          <button class="tool-btn" id="draw-eraser" onclick="setDrawEraser()" title="Eraser" aria-label="Eraser">🧽</button>
+          <hr style="margin: 0 0.5rem; border: none; border-left: 1px solid rgba(102,126,234,0.3); height: 20px;">
+          <button class="tool-btn" onclick="formatText('bold')" title="Bold Ctrl+B" aria-label="Bold"><b>B</b></button>
+          <button class="tool-btn" onclick="formatText('italic')" title="Italic Ctrl+I" aria-label="Italic"><i>I</i></button>
+          <button class="tool-btn" onclick="formatText('underline')" title="Underline Ctrl+U" aria-label="Underline"><u>U</u></button>
+          <button class="tool-btn" onclick="formatText('insertUnorderedList')" title="Bullets" aria-label="Bullets">•</button>
+          <button class="tool-btn" onclick="formatText('insertOrderedList')" title="Numbers" aria-label="Numbers">1.</button>
+        </div>
+
+        <div class="notes-content">
+          <canvas id="drawing-canvas"></canvas>
+          <div id="notes" contenteditable="true" spellcheck="false" placeholder="Notes... Scroll + Enter for vertical lines, Ctrl shortcuts, ✏️ drawing" aria-label="Infinite notepad (cursor only)" style="height: 100%; overflow-y: auto; white-space: pre-wrap; padding: 1rem; line-height: 1.8;"></div>
+        </div>
+
+        <div class="buttons">
+          <button class="download" onclick="downloadNotes()" aria-label="Download">💾 Download</button>
+          <button class="clear" onclick="clearNotes()" aria-label="Clear">🗑️ Clear</button>
+        </div>
+      </div>
+
+      <!-- Docs (Right) -->
+      <div class="workspace-panel docs-panel">
+        <div class="docs-header">
+          <h3>📄 Document Viewer</h3>
+        </div>
+        <div class="docs-content">
+          <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon">📎</div>
+            <p>Drag & drop files or click Browse</p>
+            <input type="file" id="fileInput" multiple hidden>
+            <button onclick="document.getElementById('fileInput').click()">Browse</button>
+          </div>
+          <div id="fileList" class="file-list"></div>
+          <div class="docs-footer">
+            <span id="fileCount">0 files</span>
+          </div>
+          <!-- Document Modal -->
+          <div id="docModal" class="doc-modal" style="display: none;">
+            <div class="modal-backdrop" onclick="closeDocModal()"></div>
+            <div class="modal-container">
+              <div class="modal-header">
+                <span id="modalTitle"></span>
+                <button class="modal-close" onclick="closeDocModal()">✕</button>
+              </div>
+              <div id="modalToolbar" class="doc-toolbar" style="display: none;">
+                <button onclick="zoomIn()" title="Zoom In">➕</button>
+                <button onclick="zoomOut()" title="Zoom Out">➖</button>
+                <span id="pageInfo">Page 1 / 1</span>
+                <button onclick="prevPage()" title="Prev">⬅️</button>
+                <button onclick="nextPage()" title="Next">➡️</button>
+                <input type="text" id="pageJump" placeholder="Page #" style="width: 60px; padding: 0.4rem; border-radius: 6px; border: 1px solid #667eea;">
+                <button onclick="extractTextToNotes()" title="Add to notes">📝 To Notes</button>
+              </div>
+              <div id="modalContent" class="modal-content"></div>
+              <div id="pdfjsStatus" class="pdfjs-status" style="display: none; font-weight: 600; text-align: center; color: #334e68; margin: 0.5rem 0;">Loading PDF.js...</div>
+              <div class="loading-spinner" id="modalSpinner" style="display: none;"></div>
+            </div>
+          </div>
+          <div id="documentViewer" class="document-main-area">
+            <div class="no-doc-placeholder" id="noDocPlaceholder">
+              <div class="placeholder-icon">📄</div>
+              <p>Select document</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>Tuitor AI • Exam Perfect Notes + Docs + Drawing + Chatbot</p>
+  </div>
+
+  <script>
+    // Core elements
+    const notes = document.getElementById('notes');
+    const canvas = document.getElementById('drawing-canvas');
+    const ctx = canvas.getContext('2d');
+    const overlay = document.getElementById('overlay');
+    const notebook = document.getElementById('notebookContainer');
+    const landing = document.querySelector('.landing-screen');
+    const uploadZone = document.getElementById('uploadZone');
+    const fileList = document.getElementById('fileList');
+    const fileInput = document.getElementById('fileInput');
+    const docIframe = document.getElementById('docIframe');
+    const spinner = document.getElementById('spinner');
+    const noDocPlaceholder = document.getElementById('noDocPlaceholder');
+    const docToolbar = document.getElementById('docToolbar');
+    const docContent = document.getElementById('docContent');
+    const pdfCanvas = document.getElementById('pdfCanvas');
+    const pageInfo = document.getElementById('pageInfo');
+    let uploadedFiles = [];
+    let currentFileIndex = -1;
+    let pdfDoc = null;
+    let pageNum = 1;
+    let numPages = 0;
+    let scale = 1.5;
+    let isDrawingMode = false;
+    let drawing = false;
+
+    // Notes auto-save
+    let autoSaveTimer;
+    notes.addEventListener('input', () => {
+      localStorage.setItem('tuitor-notes', notes.innerHTML);
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {}, 2000);
+    });
+    window.addEventListener('load', () => {
+      notes.innerHTML = localStorage.getItem('tuitor-notes') || '';
+    });
+
+    // Format text
+    function formatText(cmd) {
+      document.execCommand(cmd);
+      notes.focus();
+    }
+
+    // Download notes
+    function downloadNotes() {
+      const content = notes.innerHTML || 'No notes';
+      const blob = new Blob([content], {type: 'text/html'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'tuitor-notes.html';
+      a.click();
+    }
+
+    // Clear notes
+    function clearNotes() {
+      if (confirm('Clear all?')) {
+        notes.innerHTML = '';
+        localStorage.removeItem('tuitor-notes');
+      }
+    }
+
+    // Drawing tools - OVERLAY MODE (canvas always visible, pointer-events toggled)
+    function toggleDrawMode() {
+      isDrawingMode = !isDrawingMode;
+      const toggleBtn = document.getElementById('draw-toggle');
+      const modeLabel = document.getElementById('draw-mode-label');
+      toggleBtn.classList.toggle('active', isDrawingMode);
+      
+      if (isDrawingMode) {
+        canvas.classList.add('draw-active');
+        notes.style.pointerEvents = 'none';
+        notes.style.userSelect = 'none';
+        resizeCanvas();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'black';
+        toggleBtn.title = 'Switch to Text mode';
+        if (modeLabel) { modeLabel.textContent = 'DRAW'; modeLabel.style.color = '#764ba2'; }
+      } else {
+        canvas.classList.remove('draw-active');
+        notes.style.pointerEvents = '';
+        notes.style.userSelect = '';
+        notes.focus();
+        toggleBtn.title = 'Switch to Drawing mode';
+        if (modeLabel) { modeLabel.textContent = 'TEXT'; modeLabel.style.color = '#667eea'; }
+      }
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      // Preserve existing drawing
+      const imgData = canvas.width > 0 ? ctx.getImageData(0, 0, canvas.width, canvas.height) : null;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      if (imgData) {
+        try { ctx.putImageData(imgData, 0, 0); } catch(e) {}
+      }
+    }
+
+    function setDrawColor(color) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      document.querySelectorAll('[id^="draw-"]').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    function setDrawEraser() {
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 20;
+      document.querySelectorAll('[id^="draw-"]').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('draw-eraser').classList.add('active');
+    }
+
+    // Keep canvas sized to parent whenever layout changes
+    window.addEventListener('resize', () => { if (canvas.parentElement) resizeCanvas(); });
+
+    // Mouse drawing events
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDraw);
+    canvas.addEventListener('mouseout', stopDraw);
+
+    // Touch events for mobile
+    canvas.addEventListener('touchstart', handleTouch);
+    canvas.addEventListener('touchmove', handleTouch);
+    canvas.addEventListener('touchend', stopDraw);
+
+    function startDraw(e) {
+      if (!isDrawingMode) return;
+      drawing = true;
+      const rect = canvas.getBoundingClientRect();
+      ctx.beginPath();
+      ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+    }
+
+    function draw(e) {
+      if (!drawing || !isDrawingMode) return;
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+    }
+
+    function stopDraw() {
+      drawing = false;
+    }
+
+    function handleTouch(e) {
+      e.preventDefault();
+      const touch = e.touches[0];
+      const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 'mousemove', {
+        clientX: touch.clientX,
+        clientY: touch.clientY
+      });
+      canvas.dispatchEvent(mouseEvent);
+    }
+
+    // Document viewer
+    uploadZone.ondragover = e => e.preventDefault();
+    uploadZone.ondragleave = () => {};
+    uploadZone.ondrop = e => {
+      e.preventDefault();
+      handleFiles(e.dataTransfer.files);
+    };
+    fileInput.onchange = e => handleFiles(e.target.files);
+
+    function handleFiles(files) {
+      Array.from(files).forEach(file => {
+        const fileName = file.name || '';
+        const ext = (fileName.split('.').pop() || '').toLowerCase();
+        if (file.type.startsWith('application/') || file.type.startsWith('image/') || /\.(pdf|doc|docx|ppt|pptx)$/i.test(fileName) || ['pdf','doc','docx','ppt','pptx','png','jpg','jpeg'].includes(ext)) {
+          uploadedFiles.push(file);
+          displayFiles();
+        }
+      });
+    }
+
+    function displayFiles() {
+      fileList.innerHTML = '';
+      uploadedFiles.forEach((file, i) => {
+        const item = document.createElement('div');
+        item.className = 'file-item';
+        item.innerHTML = `<span>${getFileIcon(file.name)}</span><span>${file.name}</span><button onclick="deleteFile(${i})">×</button>`;
+        item.onclick = e => {
+          if (e.target.tagName !== 'BUTTON') viewFile(i);
+        };
+        fileList.appendChild(item);
+      });
+    }
+
+    function getFileIcon(name) {
+      const ext = name.split('.').pop().toLowerCase();
+      const icons = {pdf: '📄', doc: '📝', docx: '📝', ppt: '📊', pptx: '📊'};
+      return icons[ext] || '📎';
+    }
+
+    function deleteFile(i) {
+      uploadedFiles.splice(i, 1);
+      displayFiles();
+      hideViewer();
+    }
+
+async function viewFile(i) {
+      try {
+        currentFileIndex = i;
+        const file = uploadedFiles[i];
+        document.getElementById('modalTitle').textContent = file.name;
+        const modalSpinner = document.getElementById('modalSpinner');
+        modalSpinner.style.display = 'block';
+        document.getElementById('docModal').style.display = 'flex';
+        document.getElementById('modalToolbar').style.display = 'none';
+
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const imageExt = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'svg'];
+        const textExt = ['txt', 'md', 'csv', 'json', 'xml', 'html', 'htm'];
+
+        if (ext === 'pdf') {
+          await renderPDFModal(file);
+          document.getElementById('modalToolbar').style.display = 'flex';
+        } else if (ext === 'docx' || ext === 'doc') {
+          await renderDOCMODAL(file);
+          document.getElementById('modalToolbar').style.display = 'none';
+        } else if (imageExt.includes(ext)) {
+          const contentEl = document.getElementById('modalContent');
+          const objectUrl = URL.createObjectURL(file);
+          contentEl.innerHTML = `<img src="${objectUrl}" style="max-width:100%;max-height:80vh;margin:auto;display:block;" alt="${file.name}" />`;
+          document.getElementById('modalToolbar').style.display = 'none';
+        } else if (textExt.includes(ext)) {
+          const contentEl = document.getElementById('modalContent');
+          const text = await file.text();
+          contentEl.innerHTML = `<pre style="white-space: pre-wrap; word-wrap: break-word; max-height:80vh; overflow:auto;">${escapeHtml(text)}</pre>`;
+          document.getElementById('modalToolbar').style.display = 'none';
+        } else {
+          const contentEl = document.getElementById('modalContent');
+          const objectUrl = URL.createObjectURL(file);
+          contentEl.innerHTML = `
+            <div style="padding: 2rem; text-align: center; color: #333;">
+              <p><strong>📦 Generic File Viewer</strong></p>
+              <p>File preview is not available for this format.</p>
+              <p style="font-size:0.85rem;color:#777;">You can download the file to open in an external app.</p>
+              <a href="${objectUrl}" download="${file.name}" style="margin-top:10px; display:inline-block; padding:0.5rem 1rem; background:#667eea; color:#fff; border-radius:8px; text-decoration:none;">Download ${file.name}</a>
+            </div>
+          `;
+          document.getElementById('modalToolbar').style.display = 'none';
+        }
+
+        modalSpinner.style.display = 'none';
+      } catch (e) {
+        console.error('Error:', e);
+        document.getElementById('modalSpinner').style.display = 'none';
+        alert('Error: ' + e.message);
+      }
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function closeDocModal() {
+      document.getElementById('docModal').style.display = 'none';
+      if (pdfDoc) {
+        pdfDoc.destroy();
+        pdfDoc = null;
+      }
+    }
+
+    // Modal PDF rendering
+    async function renderPDFModal(file) {
+      try {
+        await window.ensurePDFJS();
+        if (!window.pdfjsLib) {
+          throw new Error('PDF.js library not loaded. Please check your internet connection.');
+        }
+        
+        document.getElementById('modalSpinner').style.display = 'block';
+        const arrayBuffer = await file.arrayBuffer();
+        
+        // Enhanced PDF loading options for better image and large document handling
+        const loadingTask = window.pdfjsLib.getDocument({
+          data: arrayBuffer,
+          useSystemFonts: true,
+          disableFontFace: false,
+          cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.432/cmaps/',
+          cMapPacked: true,
+          enableXfa: true,
+          verbosity: 0
+        });
+        
+        pdfDoc = await loadingTask.promise;
+        numPages = pdfDoc.numPages;
+        
+        // Limit to 100 pages for performance
+        if (numPages > 100) {
+          alert(`PDF has ${numPages} pages. Only the first 100 pages will be displayed for performance.`);
+          numPages = 100;
+        }
+        
+        pageNum = 1;
+        updatePageInfo();
+        await renderPDFPageModal();
+      } catch (e) {
+        console.error('PDF loading error:', e);
+        document.getElementById('modalSpinner').style.display = 'none';
+        alert('Error loading PDF: ' + e.message);
+      }
+    }
+
+    async function renderPDFPageModal() {
+      try {
+        document.getElementById('modalSpinner').style.display = 'block';
+        const page = await pdfDoc.getPage(pageNum);
+        
+        // Higher scale for better image quality, but cap it for performance
+        const renderScale = Math.min(scale, 2.0);
+        const viewport = page.getViewport({scale: renderScale});
+        
+        const canvas = document.createElement('canvas');
+        canvas.id = 'modalPdfCanvas';
+        canvas.style.display = 'block';
+        canvas.style.margin = '0 auto';
+        canvas.style.maxWidth = '100%';
+        canvas.style.boxShadow = '0 4px 20px rgba(0,0,0,0.1)';
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+        
+        const context = canvas.getContext('2d', {
+          alpha: false,
+          desynchronized: true,
+          willReadFrequently: false
+        });
+        
+        // Clear canvas with white background
+        context.fillStyle = 'white';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        
+        const renderContext = { 
+          canvasContext: context, 
+          viewport: viewport,
+          background: 'white'
+        };
+        
+        await page.render(renderContext).promise;
+        document.getElementById('modalContent').innerHTML = '';
+        document.getElementById('modalContent').appendChild(canvas);
+        document.getElementById('modalSpinner').style.display = 'none';
+      } catch (e) {
+        console.error('Page rendering error:', e);
+        document.getElementById('modalSpinner').style.display = 'none';
+        alert('Error rendering page: ' + e.message);
+      }
+    }
+
+    // Modal DOCX rendering
+    async function renderDOCMODAL(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const result = await mammoth.convertToHtml({arrayBuffer});
+      document.getElementById('modalContent').innerHTML = result.value;
+      numPages = 1;
+      updatePageInfo();
+    }
+
+    function hideViewer() {
+      currentFileIndex = -1;
+      noDocPlaceholder.style.display = 'block';
+      docToolbar.style.display = 'none';
+      docContent.style.display = 'none';
+      pdfCanvas.style.display = 'none';
+      docIframe.style.display = 'none';
+      if (pdfDoc) {
+        pdfDoc.destroy();
+        pdfDoc = null;
+      }
+    }
+
+    // PDF.js rendering
+    async function renderPDF(file) {
+      try {
+        await window.ensurePDFJS();
+        if (!window.pdfjsLib) {
+          throw new Error('PDF.js library not loaded. Please check your internet connection.');
+        }
+        
+        const arrayBuffer = await file.arrayBuffer();
+        
+        // Enhanced PDF loading options for better image and large document handling
+        const loadingTask = window.pdfjsLib.getDocument({
+          data: arrayBuffer,
+          useSystemFonts: true,
+          disableFontFace: false,
+          cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.432/cmaps/',
+          cMapPacked: true,
+          enableXfa: true,
+          verbosity: 0
+        });
+        
+        pdfDoc = await loadingTask.promise;
+        numPages = pdfDoc.numPages;
+        
+        // Limit to 100 pages for performance
+        if (numPages > 100) {
+          alert(`PDF has ${numPages} pages. Only the first 100 pages will be displayed for performance.`);
+          numPages = 100;
+        }
+        
+        pageNum = 1;
+        updatePageInfo();
+        await renderPDFPage();
+      } catch (e) {
+        console.error('PDF loading error:', e);
+        alert('Error loading PDF: ' + e.message);
+      }
+    }
+
+    async function renderPDFPage() {
+      try {
+        const page = await pdfDoc.getPage(pageNum);
+        
+        // Higher scale for better image quality, but cap it for performance
+        const renderScale = Math.min(scale, 2.0);
+        const viewport = page.getViewport({scale: renderScale});
+        
+        const context = pdfCanvas.getContext('2d', {
+          alpha: false,
+          desynchronized: true,
+          willReadFrequently: false
+        });
+        
+        pdfCanvas.height = viewport.height;
+        pdfCanvas.width = viewport.width;
+        pdfCanvas.style.display = 'block';
+        docContent.style.display = 'none';
+        
+        // Clear canvas with white background
+        context.fillStyle = 'white';
+        context.fillRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+        
+        const renderContext = {
+          canvasContext: context,
+          viewport: viewport,
+          background: 'white'
+        };
+        
+        await page.render(renderContext).promise;
+      } catch (e) {
+        console.error('Page rendering error:', e);
+        alert('Error rendering page: ' + e.message);
+      }
+    }
+
+    // DOCX rendering
+    async function renderDOCX(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const result = await mammoth.convertToHtml({arrayBuffer: arrayBuffer});
+      docContent.innerHTML = result.value;
+      docContent.style.display = 'block';
+      pdfCanvas.style.display = 'none';
+      numPages = 1;
+      updatePageInfo();
+    }
+
+    // Controls
+    function zoomIn() {
+      scale = Math.min(3, scale + 0.2);
+      if (currentFileIndex !== -1 && pdfDoc) {
+        // Check if modal is open
+        const modal = document.getElementById('docModal');
+        if (modal && modal.style.display === 'flex') {
+          renderPDFPageModal();
+        } else {
+          renderPDFPage();
+        }
+      }
+    }
+
+    function zoomOut() {
+      scale = Math.max(0.5, scale - 0.2);
+      if (currentFileIndex !== -1 && pdfDoc) {
+        // Check if modal is open
+        const modal = document.getElementById('docModal');
+        if (modal && modal.style.display === 'flex') {
+          renderPDFPageModal();
+        } else {
+          renderPDFPage();
+        }
+      }
+    }
+
+    function prevPage() {
+      if (pageNum > 1) {
+        pageNum--;
+        // Check if modal is open
+        const modal = document.getElementById('docModal');
+        if (modal && modal.style.display === 'flex') {
+          renderPDFPageModal();
+        } else {
+          renderPDFPage();
+        }
+      }
+    }
+
+    function nextPage() {
+      if (pageNum < numPages) {
+        pageNum++;
+        // Check if modal is open
+        const modal = document.getElementById('docModal');
+        if (modal && modal.style.display === 'flex') {
+          renderPDFPageModal();
+        } else {
+          renderPDFPage();
+        }
+      }
+    }
+
+    function jumpToPage(pageStr) {
+      const page = parseInt(pageStr, 10);
+      if (page > 0 && page <= numPages) {
+        pageNum = page;
+        // Check if modal is open
+        const modal = document.getElementById('docModal');
+        if (modal && modal.style.display === 'flex') {
+          renderPDFPageModal();
+        } else {
+          renderPDFPage();
+        }
+        document.getElementById('pageJump').value = '';
+      } else {
+        alert(`Enter page 1-${numPages}`);
+      }
+    }
+
+    function updatePageInfo() {
+      pageInfo.textContent = `${pageNum}/${numPages} | ${Math.round(scale * 100)}%`;
+    }
+
+    async function extractTextToNotes() {
+      try {
+        if (currentFileIndex < 0) return;
+        const file = uploadedFiles[currentFileIndex];
+        const ext = file.name.split('.').pop().toLowerCase();
+        
+        let text = '';
+        let source = '';
+        
+        if (ext === 'pdf' && pdfDoc) {
+          const useCurrent = confirm('Extract current page only? (OK=page, Cancel=all)');
+          document.getElementById('modalSpinner').style.display = 'block';
+          
+          if (useCurrent) {
+            const page = await pdfDoc.getPage(pageNum);
+            const tc = await page.getTextContent();
+            text = tc.items.map(i => i.str).join(' ');
+            source = `Page ${pageNum} of ${file.name}`;
+          } else {
+            for (let i = 1; i <= Math.min(numPages, 100); i++) {
+              const page = await pdfDoc.getPage(i);
+              const tc = await page.getTextContent();
+              text += tc.items.map(x => x.str).join(' ') + ' ';
+            }
+            source = `Pages 1-${Math.min(100, numPages)} of ${file.name}`;
+          }
+          document.getElementById('modalSpinner').style.display = 'none';
+        } else {
+          source = file.name;
+        }
+        
+        if (text.trim()) {
+          const ts = new Date().toLocaleString();
+          const safeSource = source.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          notes.innerHTML += `<div style="background:#f3f4f6; border-left:4px solid #667eea; padding:1rem; margin:1rem 0; border-radius:4px;"><strong>📎 ${safeSource}</strong><br><small>${ts}</small><br><br>${text.substring(0, 5000)}</div>`;
+          if (text.length > 5000) notes.innerHTML += `<p style="color:#999; font-size:0.9em;">[Truncated]</p>`;
+          localStorage.setItem('tuitor-notes', notes.innerHTML);
+          closeDocModal();
+          notes.focus();
+          alert('✓ Added to notes!');
+        }
+      } catch (e) {
+        document.getElementById('modalSpinner').style.display = 'none';
+        alert('Error: ' + e.message);
+      }
+    }
+
+    // UI controls
+    function startNotebook() {
+      landing.style.display = 'none';
+      overlay.classList.add('active');
+      notebook.classList.add('active');
+      notes.focus();
+      // Initialize canvas overlay size
+      setTimeout(() => { resizeCanvas(); }, 50);
+    }
+
+    function closeNotebook() {
+      notebook.classList.remove('active');
+      overlay.classList.remove('active');
+      landing.style.display = 'flex';
+    }
+
+    function toggleNotesMinimize() {
+      const panel = document.getElementById('notes-panel');
+      panel.classList.toggle('notes-minimized');
+    }
+
+    // Keyboard
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey) {
+        e.preventDefault();
+        if (e.key === 'b') formatText('bold');
+        if (e.key === 'i') formatText('italic');
+        if (e.key === 'u') formatText('underline');
+      }
+      if (e.key === 'Escape') closeNotebook();
+    });
+
+    // Chatbot
+  </script>
+
+<script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="yUA67cUl6PR7GvpjoJC1l";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+</body>
+</html>
